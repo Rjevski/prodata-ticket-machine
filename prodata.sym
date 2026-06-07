@@ -1,0 +1,220 @@
+* AES Prodata — dasmfw symbol/info file for main_runtime.bin (6303 runtime map)
+* Usage:  ./dasmfw/dasmfw -dasm 6303 -offset 0 -begin 0x6000 -end 0xffff \
+*                         -info prodata.sym -out main_labelled.asm main_runtime.bin
+* CPU map: $6000-$9FFF=file $8000-$BFFF, $A000-$BFFF=file $6000-$7FFF,
+*          $C000-$FFFF=file $0000-$3FFF.  See PRODATA.md.
+* NB: $6000 and $9F00 are program ROM here; only the *windowed* FPGA datapath
+*     reaches them when $0030 bit6/bit7 are set (so they are NOT labelled below).
+
+* ---- 6303 on-chip / I/O registers ($00-$7F) ----
+LABEL    0x0008 TMR_TCSR1
+LABEL    0x0010 SCI_RMCR
+LABEL    0x0011 SCI_TRCSR
+LABEL    0x0012 SCI_RDR
+LABEL    0x0013 SCI_TDR
+LABEL    0x0020 IO_SENSORS_CTRL
+LCOMMENT 0x0020 in=sensors(low3)/DIP-mux ; out shadow $83 (C2B4); bits4/5/7=scan-sel
+LABEL    0x0028 IO_LATCH28
+LCOMMENT 0x0028 control latch, shadow $81 (C2AB)
+LABEL    0x0030 IO_SYSCTRL
+LCOMMENT 0x0030 b0-4 bank, b6 window-map, b7 magstripe-mode; shadow $82 (C2A2)
+LABEL    0x0041 FPGA_CAP41
+LABEL    0x0044 FPGA_CAP44
+LABEL    0x0048 FPGA_REG48
+LABEL    0x0049 FPGA_REG49
+LABEL    0x004A FPGA_REG4A
+LABEL    0x004B FPGA_REG4B
+LABEL    0x004C FPGA_REG4C
+LABEL    0x0060 MOTOR_DRIVE
+LCOMMENT 0x0060 stepper coil + head/solenoid drive (aux bits from shadow $A4)
+LABEL    0x0068 MOTOR_DRIVE2
+
+* ---- on-chip RAM vars ($80-$FF) ----
+LABEL    0x0080 v_port_img
+LABEL    0x0081 v_shadow_28
+LABEL    0x0082 v_shadow_30
+LABEL    0x0083 v_shadow_20
+LABEL    0x008A v_motor_pos_cur
+LABEL    0x00A0 v_step_a0
+LABEL    0x00A2 v_step_phase
+LABEL    0x00A4 v_step_aux
+LABEL    0x00A6 v_mode_flag
+LCOMMENT 0x00A6 0=master,!=0=slave (from DIP); tested at D288
+LABEL    0x00A7 v_to_param
+LABEL    0x00A8 v_rx_timeout
+LABEL    0x00A9 v_coro_sp_main
+LABEL    0x00AB v_coro_sp_comms
+LABEL    0x00AE v_rx_countdown
+LABEL    0x00B0 v_dev_addr
+LABEL    0x00C7 v_crc16
+LCOMMENT 0x00C7 CRC-16/ARC accumulator (hi:lo)
+LABEL    0x00CB v_clock
+LABEL    0x00D0 v_access_ctr
+LABEL    0x00EF v_motor_pos_tgt
+LABEL    0x00F3 v_cardread_retry
+LABEL    0x00FA v_sensor_pos
+
+* ---- SRAM working vars ($1000+) ----
+LABEL    0x1035 v_event_flag
+LABEL    0x1036 v_state36
+LABEL    0x1038 v_op_state
+LABEL    0x105D v_disp_msg
+LABEL    0x119A v_estring
+LABEL    0x11AA v_nflag
+LABEL    0x11BD v_field_text
+LABEL    0x11C5 v_field_len
+LABEL    0x11CA v_htext_in
+LABEL    0x11FC v_g_param_word
+LABEL    0x1203 v_g_param_b
+LABEL    0x1208 v_g_lookup_key
+LABEL    0x1209 v_txn_p0
+LABEL    0x141A v_txn_p1
+LABEL    0x141C v_txn_p2
+LABEL    0x1418 v_txn_p3
+LABEL    0x1421 v_g_param_b2
+LABEL    0x171D buf_fifo
+LABEL    0x1A24 v_fifo_head
+LABEL    0x1A26 v_fifo_tail
+LABEL    0x1B30 buf_rx_cmd
+LABEL    0x1C31 v_dbuf_ptr
+LABEL    0x1C6D buf_lcd_dyn2
+LABEL    0x1C95 buf_lcd_dyn1
+LABEL    0x1CD8 buf_card
+LABEL    0x1D8C v_test_print_n
+LABEL    0x1D8E v_test_print_err
+LABEL    0x1D90 v_test_enc_n
+LABEL    0x1D92 v_test_enc_err
+LABEL    0x1DAC code_magstripe_ram
+LCOMMENT 0x1DAC magstripe bit-bang routine is copied here & run from RAM
+LABEL    0x1EB1 v_ms_src
+LABEL    0x1EB3 v_ms_dst
+LABEL    0x1EB5 v_ms_cnt
+LABEL    0x2002 buf_bitmap
+LABEL    0x2A04 buf_param
+LABEL    0x2A86 buf_layout
+LABEL    0x30C8 buf_gparams
+LABEL    0x3110 buf_htext
+LABEL    0x32A0 tbl_screen
+LABEL    0x0390 cfg_comms_struct
+LABEL    0x0397 tbl_channel
+LABEL    0x0399 v_chan_ptr
+LABEL    0x0812 tbl_slave_presence
+LABEL    0x0904 buf_master_rx
+LABEL    0x0C64 v_bank_count_b
+LABEL    0x0C65 v_bank_count_a
+
+* ---- core / boot / main loop ----
+LABEL    0xC475 reset
+LABEL    0xC022 entry_C022
+LABEL    0x6022 entry_6022
+LABEL    0xAAB9 main_loop
+LABEL    0x6E71 input_poll
+LABEL    0x64B1 input_dispatch
+LABEL    0xAA8B set_op_state
+LABEL    0xA968 event_dispatch
+LABEL    0xA98B tbl_event
+LCOMMENT 0xA98B event-handler pointer table (data)
+
+* ---- command interpreter / FIFO ----
+LABEL    0x6E3A cmd_predispatch
+LCOMMENT 0x6E3A 4D=ping, E3=CMD MODE, else queue to FIFO
+LABEL    0x6ADA cmd_interp
+LCOMMENT 0x6ADA opcode A-Q -> jump table $6B35
+LABEL    0x6B35 tbl_cmd_jump
+LCOMMENT 0x6B35 17 ptrs, index (op-0x41)*2 (data)
+LABEL    0x6715 fifo_put
+LABEL    0x64F2 fifo_get
+LABEL    0x6B57 cmd_A_load_bitmap
+LABEL    0x6BA1 cmd_B_load_param
+LABEL    0x6BEB cmd_C_load_layout
+LABEL    0x6C35 cmd_D_load_paged
+LABEL    0x6C89 cmd_E_string_disp
+LABEL    0x6CB1 cmd_F_arm
+LABEL    0x6CF2 cmd_G_params
+LABEL    0x6D42 cmd_H_textblock
+LABEL    0x6D8E cmd_I_setmode
+LABEL    0x6DC3 cmd_K_job
+LABEL    0x6DC8 cmd_L_job
+LABEL    0x6DCD cmd_N_setflag
+LABEL    0x6DD4 cmd_P_selftest
+LABEL    0x6DE6 cmd_Q_encode
+LABEL    0x6DF8 cmd_nop_exit
+
+* ---- comms / protocol ----
+LABEL    0xD310 TxByte
+LABEL    0xD340 RxByte
+LCOMMENT 0xD340 SWI-yield rx with timeout ($00AE from $00A8); neg=timeout
+LABEL    0xD35B coro_switch
+LCOMMENT 0xD35B SCI vector: STS/LDS stack swap = task context switch
+LABEL    0xD30B vec_swi
+LABEL    0xD417 build_poll
+LCOMMENT 0xD417 emits 04 A A 05
+LABEL    0xD360 master_poll_loop
+LABEL    0xD437 wait_poll_resp
+LABEL    0xD511 master_exchange
+LABEL    0xD288 comms_task_top
+LCOMMENT 0xD288 forks master($292)/slave($29D) on $00A6
+LABEL    0xE7EB recv_frame
+LABEL    0xE862 crc16_update
+LABEL    0xEA19 tbl_crc16
+LCOMMENT 0xEA19 CRC-16/ARC nibble table (data, 16x2 bytes)
+LABEL    0xD7F1 read_input_debounced
+LABEL    0xD774 read_sensor_mux
+
+* ---- bank / memcpy / trampolines ----
+LABEL    0xFECC tr_memcpy
+LABEL    0xEB28 memcpy_impl
+LABEL    0xFEF6 tr_bank_window_in
+LABEL    0xFEF3 tr_bank_window_out
+LABEL    0xC283 bank_window_in
+LABEL    0xC28A bank_window_out
+LABEL    0xC207 set_bank_a
+LABEL    0xC1D3 set_bank_b
+LABEL    0xC2A2 latch_set_30
+LABEL    0xC2AB latch_set_28
+LABEL    0xC2B4 latch_set_20
+LABEL    0xFFCE tr_FFCE
+
+* ---- LCD / text ----
+LABEL    0x794A OutTextAt
+LABEL    0xFF74 tr_fmt_print
+LABEL    0x6025 lcd_render
+LABEL    0xABE9 lcd_flush
+LABEL    0x6F33 str_cmd_mode
+LABEL    0x8A44 str_bad_card
+LABEL    0x88D4 str_printing
+LABEL    0x8926 str_encoding
+
+* ---- mechanism: transport / magstripe / printer ----
+LABEL    0xE8E2 vec_irq1
+LCOMMENT 0xE8E2 timer/transport ISR (clock, stepping, capture)
+LABEL    0xF5B8 motor_step_to_target
+LABEL    0xFB3A sensor_to_state
+LABEL    0xCF04 step_phase_remap
+LABEL    0xCF5A step_advance
+LABEL    0x8138 post_job_K
+LABEL    0x8177 post_job_L
+LABEL    0xEE69 card_read
+LABEL    0xF94C magstripe_decode
+LABEL    0x8A80 magstripe_encode_setup
+LABEL    0x8AA7 magstripe_bitbang
+LABEL    0x8B09 magstripe_mode_enter
+LABEL    0x8B17 magstripe_mode_exit
+LABEL    0xADE8 dp_open
+LABEL    0xAF97 head_load1
+LABEL    0xAE89 head_load2
+LABEL    0xAFCA head_strobe
+LABEL    0xA850 feed_finish
+
+* ---- layout composer / config ----
+LABEL    0xA38D layout_compose
+LABEL    0xA42E layout_fetch_text
+LABEL    0xA52C g_table_search
+
+* ---- self-test ----
+LABEL    0x8371 selftest_dispatch
+LABEL    0x83A7 selftest_clean
+LABEL    0x83DD selftest_printing
+LABEL    0x8458 selftest_encoding
+LABEL    0x8867 selftest_print_line
+LABEL    0x88A0 selftest_cardread
